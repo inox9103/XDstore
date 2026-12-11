@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+    <title>XDstore</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Material Design 3 Color & Surface Tokens */
+        :root {
+            --md-sys-color-background: #fef7ff;
+            --md-sys-color-on-background: #1d1b20;
+            --md-sys-color-surface: #fef7ff;
+            --md-sys-color-surface-container-low: #f7f2fa;
+            --md-sys-color-surface-container: #f3edf7;
+            --md-sys-color-surface-container-high: #ece6f0;
+            --md-sys-color-surface-container-highest: #e6e0e9;
+            --md-sys-color-on-surface: #1d1b20;
+            --md-sys-color-on-surface-variant: #49454f;
+            --md-sys-color-primary: #6750a4;
+            --md-sys-color-on-primary: #ffffff;
+            --md-sys-color-primary-container: #eaddff;
+            --md-sys-color-on-primary-container: #21005d;
+            --md-sys-color-secondary-container: #e8def8;
+            --md-sys-color-on-secondary-container: #1d192b;
+            --md-sys-color-outline: #79747e;
+            --md-sys-color-outline-variant: #cac4d0;
+            --md-sys-color-scrim: rgba(29, 27, 32, 0.44);
+        }
+
+        html.dark {
+            --md-sys-color-background: #141218;
+            --md-sys-color-on-background: #e6e0e9;
+            --md-sys-color-surface: #141218;
+            --md-sys-color-surface-container-low: #1d1b20;
+            --md-sys-color-surface-container: #211f26;
+            --md-sys-color-surface-container-high: #2b2930;
+            --md-sys-color-surface-container-highest: #36343b;
+            --md-sys-color-on-surface: #e6e0e9;
+            --md-sys-color-on-surface-variant: #cac4d0;
+            --md-sys-color-primary: #d0bcff;
+            --md-sys-color-on-primary: #381e72;
+            --md-sys-color-primary-container: #4f378b;
+            --md-sys-color-on-primary-container: #eaddff;
+            --md-sys-color-secondary-container: #4a4458;
+            --md-sys-color-on-secondary-container: #e8def8;
+            --md-sys-color-outline: #938f99;
+            --md-sys-color-outline-variant: #49454f;
+            --md-sys-color-scrim: rgba(0, 0, 0, 0.62);
+        }
+
+        /* Global Anti-Glitch, Anti-Zoom, Anti-Drag & Focus Guardrails */
+        * {
+            -webkit-tap-highlight-color: transparent !important;
+            -webkit-touch-callout: none !important;
+            -webkit-user-drag: none !important;
+            user-drag: none !important;
+            outline: none !important;
+            box-sizing: border-box;
+        }
+
+        *:focus,
+        *:active,
+        *:focus-visible,
+        button:focus,
+        button:active,
+        button:focus-visible,
+        input:focus,
+        input:active,
+        input:focus-visible {
+            outline: none !important;
+            box-shadow: none !important;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            overflow-x: hidden;
+            background-color: var(--md-sys-color-background);
+            color: var(--md-sys-color-on-background);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            overscroll-behavior-y: contain;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        input {
+            user-select: text !important;
+            -webkit-user-select: text !important;
+            -webkit-touch-callout: default !important;
+            touch-action: manipulation;
+        }
+
+        img, button, a, svg, [role="button"] {
+            -webkit-user-drag: none !important;
+            user-drag: none !important;
+            -webkit-touch-callout: none !important;
+            user-select: none !important;
+            -webkit-user-select: none !important;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Material 3 State Layer & Tactile Press */
+        .m3-press {
+            transition: transform 0.14s cubic-bezier(0.2, 0, 0, 1), background-color 0.18s cubic-bezier(0.2, 0, 0, 1), opacity 0.14s ease;
+        }
+        .m3-press:active {
+            transform: scale(0.985);
+        }
+
+        /* Material 3 Bottom Sheet Motion */
+        .sheet-backdrop {
+            background-color: var(--md-sys-color-scrim);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.22s cubic-bezier(0.2, 0, 0, 1);
+        }
+        .sheet-backdrop.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .sheet-container {
+            transform: translateY(100%);
+            opacity: 0.92;
+            transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1), opacity 0.22s ease;
+        }
+        @media (min-width: 640px) {
+            .sheet-container {
+                transform: translateY(24px) scale(0.98);
+                opacity: 0;
+            }
+        }
+        .sheet-container.is-open {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        @keyframes m3-pulse {
+            0%, 100% { opacity: 0.45; }
+            50% { opacity: 0.85; }
+        }
+        .m3-skeleton {
+            background-color: var(--md-sys-color-surface-container-highest);
+            animation: m3-pulse 1.35s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Material 3 Top App Bar -->
+    <header class="sticky top-0 z-30 border-b" style="background-color: var(--md-sys-color-surface-container-low); border-color: var(--md-sys-color-outline-variant);">
+        <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+            <div id="brandHomeBtn" role="button" tabindex="0" draggable="false" class="flex items-center gap-2.5 cursor-pointer m3-press py-1 pr-2 rounded-full">
+                <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style="background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                </span>
+                <span class="text-[20px] font-semibold tracking-tight" style="color: var(--md-sys-color-on-surface);">XDstore</span>
+            </div>
+
+            <button id="themeBtn" type="button" draggable="false" aria-label="Toggle theme" class="h-10 px-4 rounded-full border text-[13px] font-medium flex items-center gap-2 cursor-pointer m3-press shrink-0" style="background-color: var(--md-sys-color-surface-container); border-color: var(--md-sys-color-outline-variant); color: var(--md-sys-color-on-surface);">
+                <svg id="themeIcon" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+                <span id="themeLabel">Dark</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-3xl mx-auto px-4 pt-4 pb-8">
+
+        <!-- Material 3 Pill Search Bar -->
+        <form id="searchForm" class="flex items-center gap-2 mb-3.5">
+            <div class="relative flex-1 flex items-center h-12 rounded-full border px-4" style="background-color: var(--md-sys-color-surface-container-high); border-color: transparent;">
+                <svg class="w-4 h-4 mr-2.5 shrink-0" style="color: var(--md-sys-color-on-surface-variant);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                    id="searchInput"
+                    type="text"
+                    placeholder="Search app or owner/repo"
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    class="w-full bg-transparent border-none text-[14px]"
+                    style="color: var(--md-sys-color-on-surface);"
+                >
+                <button id="clearBtn" type="button" draggable="false" aria-label="Clear search" class="hidden ml-1.5 px-2.5 h-7 rounded-full text-[12px] font-medium cursor-pointer m3-press shrink-0" style="background-color: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface-variant);">
+                    Clear
+                </button>
+            </div>
+            <button id="searchSubmitBtn" type="submit" draggable="false" class="h-12 px-5 rounded-full text-[14px] font-medium shrink-0 cursor-pointer m3-press" style="background-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary);">
+                Search
+            </button>
+        </form>
+
+        <!-- Material 3 Filter Chips -->
+        <div id="chipsRow" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-4">
+            <button type="button" draggable="false" data-cat="Popular" class="chip-btn h-9 px-4 rounded-full border text-[13px] font-medium shrink-0 cursor-pointer m3-press">Popular</button>
+            <button type="button" draggable="false" data-cat="Media" class="chip-btn h-9 px-4 rounded-full border text-[13px] font-medium shrink-0 cursor-pointer m3-press">Media</button>
+            <button type="button" draggable="false" data-cat="Tools" class="chip-btn h-9 px-4 rounded-full border text-[13px] font-medium shrink-0 cursor-pointer m3-press">Tools</button>
+            <button type="button" draggable="false" data-cat="Privacy" class="chip-btn h-9 px-4 rounded-full border text-[13px] font-medium shrink-0 cursor-pointer m3-press">Privacy</button>
+        </div>
+
+        <!-- 2-Column Material 3 App Card Grid -->
+        <div id="appGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Populated dynamically -->
+        </div>
+
+    </main>
+
+    <!-- Material 3 Bottom Sheet Modal -->
+    <div id="apkSheetWrapper" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center sm:p-4" aria-hidden="true">
+        <div id="sheetBackdrop" class="sheet-backdrop fixed inset-0"></div>
+
+        <div id="sheetPanel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" draggable="false" class="sheet-container relative z-10 w-full sm:max-w-md rounded-t-[28px] sm:rounded-[28px] border-t sm:border p-5 max-h-[84vh] flex flex-col" style="background-color: var(--md-sys-color-surface-container-low); border-color: var(--md-sys-color-outline-variant);">
+            <!-- Mobile Drag Handle Indicator -->
+            <div class="w-9 h-1 rounded-full mx-auto mb-3.5 sm:hidden shrink-0" style="background-color: var(--md-sys-color-outline-variant);"></div>
+
+            <!-- Sheet Header -->
+            <div class="flex items-center justify-between gap-3 pb-3.5 border-b" style="border-color: var(--md-sys-color-outline-variant);">
+                <div class="flex items-center gap-3 min-w-0">
+                    <img id="sheetAvatar" src="" alt="" draggable="false" class="w-12 h-12 rounded-[14px] object-cover border shrink-0 pointer-events-none" style="background-color: var(--md-sys-color-surface-container-high); border-color: var(--md-sys-color-outline-variant);">
+                    <div class="min-w-0">
+                        <h2 id="sheetTitle" class="text-[17px] font-semibold truncate" style="color: var(--md-sys-color-on-surface);"></h2>
+                        <div class="flex items-center gap-2 mt-0.5">
+                            <span id="sheetAuthor" class="text-[12px] truncate" style="color: var(--md-sys-color-on-surface-variant);"></span>
+                            <span id="sheetVersion" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full shrink-0" style="background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container);"></span>
+                        </div>
+                    </div>
+                </div>
+                <button id="closeSheetBtn" type="button" draggable="false" class="h-9 px-3.5 rounded-full text-[13px] font-medium shrink-0 cursor-pointer m3-press" style="background-color: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface);">
+                    Close
+                </button>
+            </div>
+
+            <!-- APK Assets List -->
+            <div id="sheetBody" class="pt-3.5 overflow-y-auto no-scrollbar space-y-2.5 flex-1">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Anti-Glitch & Browser Behavior Lockdown
+        (function lockBrowserBehavior() {
+            // Block iOS pinch/gesture zoom
+            document.addEventListener('gesturestart', function (e) {
+                e.preventDefault();
+            }, { passive: false });
+
+            document.addEventListener('gesturechange', function (e) {
+                e.preventDefault();
+            }, { passive: false });
+
+            document.addEventListener('gestureend', function (e) {
+                e.preventDefault();
+            }, { passive: false });
+
+            // Block multi-touch pinch zoom & double-tap zoom glitches
+            let lastTouchEndTime = 0;
+            document.addEventListener('touchstart', function (e) {
+                if (e.touches && e.touches.length > 1) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+
+            document.addEventListener('touchend', function (e) {
+                const now = Date.now();
+                const isInput = e.target && e.target.tagName === 'INPUT';
+                if (!isInput && now - lastTouchEndTime <= 280) {
+                    e.preventDefault();
+                }
+                lastTouchEndTime = now;
+            }, { passive: false });
+
+            // Block dragging of any element, image, card, or button
+            document.addEventListener('dragstart', function (e) {
+                e.preventDefault();
+                return false;
+            }, true);
+
+            // Block long-press context menu & link preview popups outside text input
+            document.addEventListener('contextmenu', function (e) {
+                const isInput = e.target && e.target.tagName === 'INPUT';
+                if (!isInput) {
+                    e.preventDefault();
+                    return false;
+                }
+            }, true);
+
+            // Block accidental text selection drag outside search input
+            document.addEventListener('selectstart', function (e) {
+                const isInput = e.target && e.target.tagName === 'INPUT';
+                if (!isInput) {
+                    e.preventDefault();
+                }
+            }, true);
+        })();
+
+        // Curated Open-Source Android Catalog
+        const APPS_DATA = [
+            { name: "NewPipe", repo: "TeamNewPipe/NewPipe", category: "Media" },
+            { name: "LocalSend", repo: "localsend/localsend", category: "Tools" },
+            { name: "Obtainium", repo: "ImranR98/Obtainium", category: "Tools" },
+            { name: "Fossify Gallery", repo: "FossifyOrg/Gallery", category: "Media" },
+            { name: "Mihon", repo: "mihonapp/mihon", category: "Media" },
+            { name: "AntennaPod", repo: "AntennaPod/AntennaPod", category: "Media" },
+            { name: "Bitwarden", repo: "bitwarden/android", category: "Privacy" },
+            { name: "Termux", repo: "termux/termux-app", category: "Tools" },
+            { name: "InnerTune", repo: "z-huang/InnerTune", category: "Media" },
+            { name: "ProtonVPN", repo: "ProtonVPN/android-app", category: "Privacy" },
+            { name: "Organic Maps", repo: "organicmaps/organicmaps", category: "Tools" },
+            { name: "Aegis Authenticator", repo: "beemdevelopment/Aegis", category: "Privacy" }
+        ];
+
+        // App State & Glitch Guards
+        let activeCategory = "Popular";
+        let isSheetOpen = false;
+        let isSheetTransitioning = false;
+        let isSearching = false;
+        let lastActionTimestamp = 0;
+        let activeSearchController = null;
+        let activeSheetController = null;
+        const releasesCache = new Map();
+        const appCatalogById = new Map();
+
+        function canTriggerAction(minGapMs = 160) {
+            const now = Date.now();
+            if (now - lastActionTimestamp < minGapMs) {
+                return false;
+            }
+            lastActionTimestamp = now;
+            return true;
+        }
+
+        // DOM References
+        const brandHomeBtn = document.getElementById('brandHomeBtn');
+        const appGrid = document.getElementById('appGrid');
+        const searchForm = document.getElementById('searchForm');
+        const searchInput = document.getElementById('searchInput');
+        const searchSubmitBtn = document.getElementById('searchSubmitBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const chipBtns = document.querySelectorAll('.chip-btn');
+        const themeBtn = document.getElementById('themeBtn');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeLabel = document.getElementById('themeLabel');
+
+        // Bottom Sheet Elements
+        const apkSheetWrapper = document.getElementById('apkSheetWrapper');
+        const sheetBackdrop = document.getElementById('sheetBackdrop');
+        const sheetPanel = document.getElementById('sheetPanel');
+        const sheetAvatar = document.getElementById('sheetAvatar');
+        const sheetTitle = document.getElementById('sheetTitle');
+        const sheetAuthor = document.getElementById('sheetAuthor');
+        const sheetVersion = document.getElementById('sheetVersion');
+        const sheetBody = document.getElementById('sheetBody');
+        const closeSheetBtn = document.getElementById('closeSheetBtn');
+
+        // Initialize Store
+        initTheme();
+        updateChipsUI();
+        renderCuratedList("Popular");
+
+        // Theme Management
+        function initTheme() {
+            try {
+                const saved = localStorage.getItem('xdstore-m3-theme');
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const isDark = saved ? saved === 'dark' : prefersDark;
+                applyTheme(isDark, false);
+            } catch (_) {
+                applyTheme(false, false);
+            }
+        }
+
+        function applyTheme(isDark, persist = true) {
+            document.documentElement.classList.toggle('dark', isDark);
+            themeLabel.textContent = isDark ? 'Light' : 'Dark';
+            themeIcon.innerHTML = isDark
+                ? '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>'
+                : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+            if (persist) {
+                try {
+                    localStorage.setItem('xdstore-m3-theme', isDark ? 'dark' : 'light');
+                } catch (_) {}
+            }
+        }
+
+        themeBtn.addEventListener('click', () => {
+            if (!canTriggerAction(180)) return;
+            const nextDark = !document.documentElement.classList.contains('dark');
+            applyTheme(nextDark, true);
+        });
+
+        // Brand Reset
+        function resetHome() {
+            if (!canTriggerAction(180)) return;
+            if (activeSearchController) {
+                activeSearchController.abort();
+                activeSearchController = null;
+            }
+            isSearching = false;
+            searchSubmitBtn.disabled = false;
+            searchInput.value = '';
+            clearBtn.classList.add('hidden');
+            activeCategory = "Popular";
+            updateChipsUI();
+            renderCuratedList("Popular");
+        }
+
+        brandHomeBtn.addEventListener('click', resetHome);
+        brandHomeBtn.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                resetHome();
+            }
+        });
+
+        // Category Chips
+        chipBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (!canTriggerAction(160)) return;
+                const cat = btn.dataset.cat;
+                if (!cat) return;
+
+                if (activeSearchController) {
+                    activeSearchController.abort();
+                    activeSearchController = null;
+                }
+                isSearching = false;
+                searchSubmitBtn.disabled = false;
+
+                activeCategory = cat;
+                searchInput.value = '';
+                clearBtn.classList.add('hidden');
+                updateChipsUI();
+                renderCuratedList(activeCategory);
+            });
+        });
+
+        function updateChipsUI() {
+            chipBtns.forEach(btn => {
+                const isSelected = btn.dataset.cat === activeCategory;
+                if (isSelected) {
+                    btn.style.backgroundColor = 'var(--md-sys-color-secondary-container)';
+                    btn.style.color = 'var(--md-sys-color-on-secondary-container)';
+                    btn.style.borderColor = 'transparent';
+                } else {
+                    btn.style.backgroundColor = 'var(--md-sys-color-surface-container-low)';
+                    btn.style.color = 'var(--md-sys-color-on-surface-variant)';
+                    btn.style.borderColor = 'var(--md-sys-color-outline-variant)';
+                }
+            });
+        }
+
+        // Curated & Search Card Rendering
+        function renderCuratedList(category) {
+            const list = category === "Popular"
+                ? APPS_DATA.slice(0, 8)
+                : APPS_DATA.filter(app => app.category === category);
+
+            renderAppCards(list.map(item => {
+                const [owner] = item.repo.split('/');
+                return {
+                    name: item.name,
+                    owner: owner,
+                    fullName: item.repo,
+                    avatar: `https://github.com/${owner}.png?size=96`
+                };
+            }));
+        }
+
+        function renderAppCards(apps) {
+            appCatalogById.clear();
+
+            if (!apps || !apps.length) {
+                appGrid.innerHTML = `
+                    <div class="col-span-full py-12 text-center text-[14px]" style="color: var(--md-sys-color-on-surface-variant);">
+                        No apps found
+                    </div>
+                `;
+                return;
+            }
+
+            appGrid.innerHTML = apps.map((app, index) => {
+                const appId = `app_${index}_${app.fullName.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+                appCatalogById.set(appId, app);
+
+                return `
+                    <div role="button"
+                         tabindex="0"
+                         draggable="false"
+                         data-app-id="${escapeAttr(appId)}"
+                         class="app-card p-3.5 rounded-[20px] border flex items-center justify-between gap-3 cursor-pointer m3-press"
+                         style="background-color: var(--md-sys-color-surface-container-low); border-color: var(--md-sys-color-outline-variant);">
+                        <div class="flex items-center gap-3 min-w-0 pointer-events-none">
+                            <img src="${escapeAttr(app.avatar)}"
+                                 alt=""
+                                 draggable="false"
+                                 onerror="this.onerror=null;this.src='https://placehold.co/96x96/6750A4/FFFFFF?text=${encodeURIComponent(app.name.charAt(0).toUpperCase())}'"
+                                 class="w-11 h-11 rounded-[14px] object-cover border shrink-0 pointer-events-none"
+                                 style="background-color: var(--md-sys-color-surface-container-high); border-color: var(--md-sys-color-outline-variant);">
+                            <div class="min-w-0">
+                                <div class="text-[14px] font-semibold truncate" style="color: var(--md-sys-color-on-surface);">${escapeHtml(app.name)}</div>
+                                <div class="text-[12px] truncate mt-0.5" style="color: var(--md-sys-color-on-surface-variant);">${escapeHtml(app.owner)}</div>
+                            </div>
+                        </div>
+                        <button type="button"
+                                draggable="false"
+                                tabindex="-1"
+                                class="h-9 px-4 rounded-full text-[13px] font-medium shrink-0 cursor-pointer pointer-events-none"
+                                style="background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container);">
+                            Get
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            // Attach delegated click & keyboard handlers safely
+            appGrid.querySelectorAll('.app-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    if (!canTriggerAction(220)) return;
+                    const entry = appCatalogById.get(card.dataset.appId);
+                    if (entry) {
+                        openApkSheet(entry.fullName, entry.name, entry.avatar);
+                    }
+                });
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        card.click();
+                    }
+                });
+            });
+        }
+
+        function renderSkeletonCards(count = 6) {
+            appGrid.innerHTML = Array.from({ length: count }).map(() => `
+                <div class="p-3.5 rounded-[20px] border flex items-center justify-between gap-3" style="background-color: var(--md-sys-color-surface-container-low); border-color: var(--md-sys-color-outline-variant);">
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <div class="w-11 h-11 rounded-[14px] m3-skeleton shrink-0"></div>
+                        <div class="space-y-1.5 flex-1 max-w-[150px]">
+                            <div class="h-3.5 rounded-full m3-skeleton w-3/4"></div>
+                            <div class="h-3 rounded-full m3-skeleton w-1/2"></div>
+                        </div>
+                    </div>
+                    <div class="w-14 h-9 rounded-full m3-skeleton shrink-0"></div>
+                </div>
+            `).join('');
+        }
+
+        // Search Input & Submission
+        searchInput.addEventListener('input', () => {
+            clearBtn.classList.toggle('hidden', searchInput.value.trim().length === 0);
+        });
+
+        clearBtn.addEventListener('click', () => {
+            if (!canTriggerAction(140)) return;
+            searchInput.value = '';
+            clearBtn.classList.add('hidden');
+            searchInput.focus();
+            if (!activeCategory) {
+                activeCategory = "Popular";
+                updateChipsUI();
+                renderCuratedList(activeCategory);
+            }
+        });
+
+        searchForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (isSearching || !canTriggerAction(250)) return;
+
+            const query = searchInput.value.trim();
+            if (!query) return;
+
+            searchInput.blur();
+            activeCategory = "";
+            updateChipsUI();
+
+            const directRepo = parseRepoSlug(query);
+            if (directRepo) {
+                const [owner, repoName] = directRepo.split('/');
+                openApkSheet(directRepo, repoName, `https://github.com/${owner}.png?size=96`);
+                return;
+            }
+
+            await searchAppRepos(query);
+        });
+
+        function parseRepoSlug(input) {
+            const urlMatch = input.match(/(?:https?:\/\/)?(?:www\.)?github\.com\/([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)/i);
+            if (urlMatch) {
+                return `${urlMatch[1]}/${urlMatch[2].replace(/\.git$/, '')}`;
+            }
+            const slugMatch = input.match(/^([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)$/);
+            if (slugMatch) {
+                return `${slugMatch[1]}/${slugMatch[2]}`;
+            }
+            return null;
+        }
+
+        async function searchAppRepos(query) {
+            if (activeSearchController) {
+                activeSearchController.abort();
+            }
+            activeSearchController = new AbortController();
+            isSearching = true;
+            searchSubmitBtn.disabled = true;
+            renderSkeletonCards(6);
+
+            try {
+                const q = /android|apk/i.test(query) ? query : `${query} android`;
+                const res = await fetch(
+                    `https://api.github.com/search/repositories?q=${encodeURIComponent(q)}&sort=stars&order=desc&per_page=16`,
+                    { signal: activeSearchController.signal }
+                );
+                if (!res.ok) throw new Error('Request failed');
+                const data = await res.json();
+
+                const mapped = (data.items || []).map(repo => ({
+                    name: repo.name,
+                    owner: repo.owner && repo.owner.login ? repo.owner.login : 'Developer',
+                    fullName: repo.full_name,
+                    avatar: repo.owner && repo.owner.avatar_url
+                        ? repo.owner.avatar_url
+                        : `https://github.com/${repo.full_name.split('/')[0]}.png?size=96`
+                }));
+                renderAppCards(mapped);
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+                appGrid.innerHTML = `
+                    <div class="col-span-full py-12 text-center text-[14px]" style="color: var(--md-sys-color-on-surface-variant);">
+                        No apps found
+                    </div>
+                `;
+            } finally {
+                isSearching = false;
+                searchSubmitBtn.disabled = false;
+                activeSearchController = null;
+            }
+        }
+
+        // Material 3 Bottom Sheet & Release APK Fetcher
+        async function openApkSheet(fullName, appName, avatarUrl) {
+            if (activeSheetController) {
+                activeSheetController.abort();
+            }
+            activeSheetController = new AbortController();
+            const currentController = activeSheetController;
+
+            const [owner] = fullName.split('/');
+            sheetAvatar.onerror = () => {
+                sheetAvatar.onerror = null;
+                sheetAvatar.src = `https://placehold.co/96x96/6750A4/FFFFFF?text=${encodeURIComponent(appName.charAt(0).toUpperCase())}`;
+            };
+            sheetAvatar.src = avatarUrl;
+            sheetTitle.textContent = appName;
+            sheetAuthor.textContent = owner;
+            sheetVersion.classList.add('hidden');
+            sheetVersion.textContent = '';
+
+            sheetBody.innerHTML = Array.from({ length: 2 }).map(() => `
+                <div class="p-3.5 rounded-[18px] border flex items-center justify-between gap-3" style="background-color: var(--md-sys-color-surface-container); border-color: var(--md-sys-color-outline-variant);">
+                    <div class="space-y-1.5 flex-1 min-w-0">
+                        <div class="h-3.5 rounded-full m3-skeleton w-3/4"></div>
+                        <div class="h-3 rounded-full m3-skeleton w-1/3"></div>
+                    </div>
+                    <div class="w-24 h-9 rounded-full m3-skeleton shrink-0"></div>
+                </div>
+            `).join('');
+
+            showSheet();
+
+            try {
+                let releases = releasesCache.get(fullName);
+                if (!releases) {
+                    const res = await fetch(
+                        `https://api.github.com/repos/${fullName}/releases?per_page=5`,
+                        { signal: currentController.signal }
+                    );
+                    if (!res.ok) throw new Error('Release fetch failed');
+                    releases = await res.json();
+                    releasesCache.set(fullName, releases);
+                }
+
+                if (currentController.signal.aborted || !isSheetOpen) return;
+
+                let matchedRelease = null;
+                let apkAssets = [];
+
+                for (const rel of releases) {
+                    const apks = (rel.assets || []).filter(a => a && typeof a.name === 'string' && a.name.toLowerCase().endsWith('.apk') && a.browser_download_url);
+                    if (apks.length > 0) {
+                        matchedRelease = rel;
+                        apkAssets = apks;
+                        break;
+                    }
+                }
+
+                if (!matchedRelease || apkAssets.length === 0) {
+                    sheetBody.innerHTML = `
+                        <div class="py-10 text-center text-[14px]" style="color: var(--md-sys-color-on-surface-variant);">
+                            No APK found
+                        </div>
+                    `;
+                    return;
+                }
+
+                if (matchedRelease.tag_name) {
+                    sheetVersion.textContent = matchedRelease.tag_name;
+                    sheetVersion.classList.remove('hidden');
+                }
+
+                const downloadUrlsByIndex = apkAssets.map(asset => asset.browser_download_url);
+
+                sheetBody.innerHTML = apkAssets.map((asset, idx) => {
+                    const sizeMB = ((asset.size || 0) / (1024 * 1024)).toFixed(1) + ' MB';
+                    const dlCount = typeof asset.download_count === 'number'
+                        ? ` · ${asset.download_count.toLocaleString()} downloads`
+                        : '';
+
+                    return `
+                        <div class="p-3.5 rounded-[18px] border flex items-center justify-between gap-3" style="background-color: var(--md-sys-color-surface-container); border-color: var(--md-sys-color-outline-variant);">
+                            <div class="min-w-0">
+                                <div class="text-[13px] font-medium truncate" style="color: var(--md-sys-color-on-surface);">${escapeHtml(asset.name)}</div>
+                                <div class="text-[12px] mt-0.5" style="color: var(--md-sys-color-on-surface-variant);">${sizeMB}${dlCount}</div>
+                            </div>
+                            <button type="button"
+                                    draggable="false"
+                                    data-dl-idx="${idx}"
+                                    class="apk-dl-btn h-9 px-4 rounded-full text-[13px] font-medium shrink-0 cursor-pointer m3-press"
+                                    style="background-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary);">
+                                Download
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+
+                sheetBody.querySelectorAll('.apk-dl-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        if (!canTriggerAction(450)) return;
+                        const idx = Number(btn.dataset.dlIdx);
+                        const url = downloadUrlsByIndex[idx];
+                        triggerApkDownload(url, btn);
+                    });
+                });
+
+            } catch (err) {
+                if (err && err.name === 'AbortError') return;
+                sheetBody.innerHTML = `
+                    <div class="py-10 text-center text-[14px]" style="color: var(--md-sys-color-on-surface-variant);">
+                        No APK found
+                    </div>
+                `;
+            }
+        }
+
+        function triggerApkDownload(downloadUrl, btnEl) {
+            if (!downloadUrl || typeof downloadUrl !== 'string') return;
+            try {
+                const parsed = new URL(downloadUrl);
+                if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return;
+
+                if (btnEl) {
+                    btnEl.disabled = true;
+                    const originalText = btnEl.textContent;
+                    btnEl.textContent = 'Starting...';
+                    setTimeout(() => {
+                        if (btnEl) {
+                            btnEl.disabled = false;
+                            btnEl.textContent = originalText;
+                        }
+                    }, 1500);
+                }
+
+                // Trigger native download using a non-DOM temporary element without exposing drag links
+                const tempLink = document.createElement('a');
+                tempLink.href = parsed.href;
+                tempLink.rel = 'noopener noreferrer';
+                tempLink.style.display = 'none';
+                document.body.appendChild(tempLink);
+                tempLink.click();
+                document.body.removeChild(tempLink);
+            } catch (_) {
+                window.location.assign(downloadUrl);
+            }
+        }
+
+        function showSheet() {
+            if (isSheetTransitioning) return;
+            isSheetTransitioning = true;
+            isSheetOpen = true;
+
+            apkSheetWrapper.classList.remove('hidden');
+            apkSheetWrapper.classList.add('flex');
+            apkSheetWrapper.setAttribute('aria-hidden', 'false');
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    sheetBackdrop.classList.add('is-open');
+                    sheetPanel.classList.add('is-open');
+                    setTimeout(() => {
+                        isSheetTransitioning = false;
+                    }, 300);
+                });
+            });
+        }
+
+        function closeSheet() {
+            if (!isSheetOpen || isSheetTransitioning) return;
+            isSheetTransitioning = true;
+            isSheetOpen = false;
+
+            if (activeSheetController) {
+                activeSheetController.abort();
+                activeSheetController = null;
+            }
+
+            sheetBackdrop.classList.remove('is-open');
+            sheetPanel.classList.remove('is-open');
+            apkSheetWrapper.setAttribute('aria-hidden', 'true');
+
+            setTimeout(() => {
+                apkSheetWrapper.classList.add('hidden');
+                apkSheetWrapper.classList.remove('flex');
+                isSheetTransitioning = false;
+            }, 280);
+        }
+
+        closeSheetBtn.addEventListener('click', () => {
+            if (!canTriggerAction(150)) return;
+            closeSheet();
+        });
+
+        sheetBackdrop.addEventListener('click', () => {
+            if (!canTriggerAction(150)) return;
+            closeSheet();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && isSheetOpen) {
+                e.preventDefault();
+                closeSheet();
+            }
+        });
+
+        // Safe HTML Escaping
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function escapeAttr(str) {
+            return escapeHtml(str);
+        }
+    </script>
+</body>
+</html>
